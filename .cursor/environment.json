@@ -1,0 +1,27 @@
+{
+  "name": "Flauraly / Violet — OHMS workspace",
+  "user": "ubuntu",
+  "install": "bash .cursor/install.sh",
+  "repositoryDependencies": [
+    "github.com/crashzero9/Ohms",
+    "github.com/crashzero9/ohms-mcp",
+    "github.com/crashzero9/claude-optimization-vault",
+    "github.com/crashzero9/flauraly-violet-vault"
+  ],
+  "terminals": [
+    {
+      "name": "Ohms MCP server (:8080)",
+      "command": "PORT=8080 OHMS_API_TOKEN=local-dev-only /home/ubuntu/.venvs/ohms/bin/python /agent/repos/Ohms/main.py",
+      "description": "Hardened OHMS FastMCP server. Health: GET http://localhost:8080/health. MCP: POST /mcp (Bearer local-dev-only)."
+    },
+    {
+      "name": "ohms-mcp server (:8090)",
+      "command": "PORT=8090 OHMS_API_TOKEN=local-dev-only /home/ubuntu/.venvs/ohms/bin/python /agent/repos/ohms-mcp/main.py",
+      "description": "Phase-1 OHMS scaffold. Health: GET http://localhost:8090/health (Bearer local-dev-only for /mcp)."
+    }
+  ],
+  "ports": [
+    { "name": "Ohms MCP (Streamable HTTP + SSE)", "port": 8080 },
+    { "name": "ohms-mcp (Streamable HTTP + SSE)", "port": 8090 }
+  ]
+}
