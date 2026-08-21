@@ -2,6 +2,8 @@
 
 How to implement a working ESPN Fantasy Football connection here, using [cwendt94/espn-api](https://github.com/cwendt94/espn-api) (`espn_api` 0.46.0). ESPN has no public fantasy API. This package is the maintained unofficial client for the same v3 JSON the website uses.
 
+Compared with [Fantasy-Football-AI-CoManager](https://github.com/JayMishra-source/Fantasy-Football-AI-CoManager): that repo is a TypeScript **product** (MCP, GitHub Actions, lineup/waiver/trade) that reimplements a thinner ESPN client. It is not a better ESPN SDK. Keep `espn_api` as the connection; steal CoManager tool names later. Full analysis: [espn-api-vs-comanager.md](espn-api-vs-comanager.md).
+
 ## What the library actually talks to
 
 | Piece | Value |
@@ -54,7 +56,7 @@ Claude-General/
 
 **Later (Ohms / MCP)**
 
-Expose `snapshot`, `scoreboard`, `box_scores`, `free_agents` as MCP tools that call this client. Do not put ESPN HTTP inside the MCP server.
+Expose `snapshot`, `scoreboard`, `box_scores`, `free_agents` as MCP tools that call this client. Do not put ESPN HTTP inside the MCP server. Do not fork CoManager’s TypeScript MCP; copy tool names (`get_roster`, `optimize_lineup`, `find_waiver_targets`) onto `espn_ffl` when ready.
 
 ## What to test, and which model should write vs run it
 
