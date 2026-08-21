@@ -1,0 +1,4 @@
+{
+  "name": "ESPN Fantasy Football",
+  "install": "bash .cursor/install.sh"
+}
