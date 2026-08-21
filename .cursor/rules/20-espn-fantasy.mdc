@@ -1,0 +1,16 @@
+---
+description: ESPN Fantasy Football client conventions (cwendt94/espn-api wrapper)
+globs: espn_ffl/**/*.py,tests/**/*.py,docs/espn-fantasy-on-cursor.md
+alwaysApply: false
+---
+
+# ESPN Fantasy Football
+
+Wrap `espn_api.football.League`. Do not reimplement ESPN HTTP, view params, or cookie handling.
+
+- Public leagues: `ESPN_LEAGUE_ID` + `ESPN_YEAR`. Default smoke target is historical public league `1234` / `2018`.
+- Private leagues: `ESPN_S2` + `ESPN_SWID` + `ESPN_LEAGUE_ID`. Optional `ESPN_TEAM_ID` and `ESPN_YEAR` (defaults to the current calendar year). Partial cookies are a config error. `--private` refuses the public default league.
+- Cookie values never appear in `EspnConfig.redacted()`, CLI `--show-config`, snapshots, or tests. Do not print `espn_s2` / `SWID`.
+- Reads go to `https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/...`. Sport code is `ffl` (NFL).
+- `recent_activity` needs cookies even on some public leagues. `box_scores` / `free_agents` are current-season only (year >= 2019 in upstream).
+- Live tests hit ESPN. Skip all live HTTP with `ESPN_SKIP_LIVE=1`. Private live tests skip until the three env names above are set. Never record cookie values in fixtures.
