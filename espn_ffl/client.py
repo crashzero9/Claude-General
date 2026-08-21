@@ -12,7 +12,7 @@ from espn_api.requests.espn_requests import (
 )
 
 from .config import EspnConfig, load_config
-from .errors import EspnConnectionError
+from .errors import EspnConfigError, EspnConnectionError
 
 LeagueFactory = Callable[..., Any]
 
@@ -41,12 +41,28 @@ class LeagueSnapshot:
     nfl_week: int
     team_count: int
     authenticated: bool
+    mode: str
     standings: list[TeamSnapshot]
+    my_team: TeamSnapshot | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
         payload["standings"] = [team.to_dict() for team in self.standings]
+        payload["my_team"] = self.my_team.to_dict() if self.my_team else None
         return payload
+
+
+def _team_snapshot(team: Any) -> TeamSnapshot:
+    return TeamSnapshot(
+        team_id=int(team.team_id),
+        name=str(team.team_name),
+        wins=int(team.wins),
+        losses=int(team.losses),
+        ties=int(team.ties),
+        points_for=round(float(team.points_for), 2),
+        points_against=round(float(team.points_against), 2),
+        standing=int(team.final_standing or team.standing or 0),
+    )
 
 
 class EspnFantasyClient:
@@ -66,7 +82,12 @@ class EspnFantasyClient:
         self._league_factory = league_factory
         self._league: Any | None = None
 
-    def connect(self, *, fetch_league: bool = True) -> Any:
+    def connect(self, *, fetch_league: bool = True, require_auth: bool | None = None) -> Any:
+        needs_auth = self.config.mode == "private" if require_auth is None else require_auth
+        if needs_auth and not self.config.authenticated:
+            raise EspnConfigError(
+                "Private-league connection needs ESPN_S2 and ESPN_SWID."
+            )
         try:
             self._league = self._league_factory(
                 league_id=self.config.league_id,
@@ -100,7 +121,10 @@ class EspnFantasyClient:
     def snapshot(self) -> LeagueSnapshot:
         league = self.league
         settings_name = getattr(getattr(league, "settings", None), "name", "") or ""
-        teams = list(getattr(league, "standings", lambda: [])())
+        teams = [_team_snapshot(team) for team in getattr(league, "standings", lambda: [])()]
+        my_team = None
+        if self.config.team_id is not None:
+            my_team = next((team for team in teams if team.team_id == self.config.team_id), None)
         return LeagueSnapshot(
             league_id=int(league.league_id),
             year=int(league.year),
@@ -109,17 +133,7 @@ class EspnFantasyClient:
             nfl_week=int(getattr(league, "nfl_week", 0) or 0),
             team_count=len(getattr(league, "teams", []) or []),
             authenticated=self.config.authenticated,
-            standings=[
-                TeamSnapshot(
-                    team_id=int(team.team_id),
-                    name=str(team.team_name),
-                    wins=int(team.wins),
-                    losses=int(team.losses),
-                    ties=int(team.ties),
-                    points_for=round(float(team.points_for), 2),
-                    points_against=round(float(team.points_against), 2),
-                    standing=int(team.final_standing or team.standing or 0),
-                )
-                for team in teams
-            ],
+            mode=self.config.mode,
+            standings=teams,
+            my_team=my_team,
         )

@@ -46,12 +46,12 @@ Claude-General/
 1. Open this repo. Copy `.env.example` → `.env` (gitignored).
 2. For a private league, paste cookies into the env file locally, not into chat.
 3. Prompt: *Connect with `EspnFantasyClient` and print `snapshot()`. Do not log cookies.*
-4. Run `python -m espn_ffl` then `python -m pytest`.
+4. Run `python -m espn_ffl --show-config` then `python -m espn_ffl --private` then `python -m pytest`.
 
 **Cloud Agent**
 
 1. Public-league tests need egress to `lm-api-reads.fantasy.espn.com` and `site.api.espn.com` (this run is allow-all, so they already work).
-2. Private-league tests need dashboard secrets `ESPN_S2` and `ESPN_SWID` plus `ESPN_LEAGUE_ID` / `ESPN_YEAR`. Request those as secrets; do not ask the user to paste cookies into the transcript.
+2. Private-league tests need dashboard secrets `ESPN_S2`, `ESPN_SWID`, and `ESPN_LEAGUE_ID`. Optional: `ESPN_YEAR` (defaults to the current calendar year), `ESPN_TEAM_ID`. Request those as secrets; do not ask the user to paste cookies into the transcript. `test_private_league_connects_with_env_cookies` skips until all three required names are set.
 3. Use the same rules and skills on every model (see `.cursor/rules/30-multi-model-routing.mdc`).
 
 **Later (Ohms / MCP)**
@@ -86,16 +86,19 @@ Suggested Cloud Agent prompt:
 
 ## Auth and secrets (env-var names only)
 
-From a logged-in browser on `fantasy.espn.com`: DevTools → Application → Cookies → `espn_s2` and `SWID`.
+From a logged-in browser on `fantasy.espn.com`: DevTools → Application → Cookies → `espn_s2` and `SWID`. Keep braces on `SWID` if present. URL-encoded `espn_s2` is decoded automatically.
 
-| Name | Required | Used for |
-| --- | --- | --- |
-| `ESPN_LEAGUE_ID` | yes | league URL |
-| `ESPN_YEAR` | yes | season segment |
-| `ESPN_S2` | private leagues | cookie `espn_s2` |
-| `ESPN_SWID` | private leagues | cookie `SWID` |
-| `ESPN_DEBUG` | no | print ESPN request/response via upstream logger |
-| `ESPN_SKIP_LIVE` | no | skip live pytest |
+| Name | Public | Private | Used for |
+| --- | --- | --- | --- |
+| `ESPN_LEAGUE_ID` | defaults to `1234` | required (no default) | league URL |
+| `ESPN_YEAR` | defaults to `2018` | defaults to current calendar year | season segment |
+| `ESPN_S2` | unused | required | cookie `espn_s2` |
+| `ESPN_SWID` | unused | required | cookie `SWID` |
+| `ESPN_TEAM_ID` | optional | optional | selects `my_team` in the snapshot |
+| `ESPN_DEBUG` | no | no | print ESPN request/response via upstream logger (can include cookies — leave off) |
+| `ESPN_SKIP_LIVE` | no | no | skip live pytest |
+
+`python -m espn_ffl --private` refuses to run without cookies and a real league id. `python -m espn_ffl --show-config` prints `set`/`missing` only.
 
 `EspnConfig` rejects setting only one cookie. Upstream `EspnFantasyRequests` raises `ESPNAccessDenied` when cookies are missing or wrong, and retries the alternate league/history URL on HTTP 401.
 
@@ -104,6 +107,9 @@ From a logged-in browser on `fantasy.espn.com`: DevTools → Application → Coo
 ```bash
 python -m pip install -e '.[dev]'
 python -m espn_ffl --league-id 1234 --year 2018
+python -m espn_ffl --show-config
+python -m espn_ffl --private
 python -m pytest
+python -m pytest -m "not private"
 ESPN_SKIP_LIVE=1 python -m pytest
 ```
