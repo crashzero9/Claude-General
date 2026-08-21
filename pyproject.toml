@@ -20,5 +20,6 @@ espn-ffl = "espn_ffl.cli:main"
 testpaths = ["tests"]
 addopts = "-q"
 markers = [
-  "live: hits ESPN over the network (public historical leagues, no cookies)",
+  "live: hits ESPN over the network",
+  "private: needs ESPN_S2, ESPN_SWID, and ESPN_LEAGUE_ID; skips when unset",
 ]

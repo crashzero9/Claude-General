@@ -9,5 +9,6 @@ Thin wrapper around [cwendt94/espn-api](https://github.com/cwendt94/espn-api). H
 ```bash
 python -m pip install -e '.[dev]'
 python -m espn_ffl --league-id 1234 --year 2018
+python -m espn_ffl --private
 python -m pytest
 ```
