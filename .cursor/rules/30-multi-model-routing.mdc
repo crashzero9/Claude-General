@@ -1,0 +1,32 @@
+---
+description: Multi-model routing for ESPN Fantasy Football and general Cursor work
+alwaysApply: true
+---
+
+# Multi-model routing
+
+Same rules and skills for every model. Never put secrets in chat or files — env-var names only (`ESPN_S2`, `ESPN_SWID`, `ESPN_LEAGUE_ID`, `ESPN_YEAR`).
+
+## Default seats
+
+| Task shape | Model | Effort |
+| --- | --- | --- |
+| Create + test a working ESPN connection (install, live HTTP, pytest, commit) | Cursor Grok 4.6 | high (xhigh if ESPN payloads or 401s are messy) |
+| Plan architecture, undocumented ESPN JSON, multi-file conventions | GPT-5.6 Sol or Claude Opus 5 | high / xhigh |
+| Tight local edit loop on the wrapper or tests | Composer 2.5 | default |
+| Everyday mixed turns | Auto Intelligence | router |
+
+## ESPN-specific
+
+- **First working connection:** Grok 4.6 Cloud Agent. Needs terminal, live `lm-api-reads.fantasy.espn.com`, and pytest in one session.
+- **Cookie / private-league failures:** Claude Opus 5 or Grok 4.6 xhigh. Read `espn_api/requests/espn_requests.py` before guessing. Username/password auth is dead (reCAPTCHA); cookies only.
+- **Snapshot schema / CLI / unit tests:** Composer 2.5. Keep the wrapper thin; do not vendor `cwendt94/espn-api`.
+- **CoManager comparison / product tools:** Treat [Fantasy-Football-AI-CoManager](https://github.com/JayMishra-source/Fantasy-Football-AI-CoManager) as a spec, not the ESPN client. Do not fork it. Port one tool at a time onto `espn_ffl`.
+- **Endpoint drift after an ESPN site change:** GPT-5.6 Sol to compare upstream `tests/football/integration/` with our live tests, then Grok 4.6 to patch and re-run.
+
+## Do not
+
+- Paste `espn_s2` / `SWID` values into chat, rules, tests, or git.
+- Fork the upstream library unless a pin (`espn_api==0.46.0`) is broken and a local patch is required.
+- Fork CoManager for ESPN HTTP, Puppeteer Disney login, or a second TypeScript MCP next to Ohms.
+- Use a frontier model for one-line pytest fixes.
