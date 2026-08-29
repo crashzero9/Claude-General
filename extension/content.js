@@ -27,7 +27,7 @@
 
   function draftedIds(payload) {
     const picks = (payload.draftDetail && payload.draftDetail.picks) || [];
-    return picks.map((p) => p.playerId).filter(Boolean);
+        return picks.map((p) => p.playerId).filter((id) => id && id > 0);
   }
 
   function render(recs, meta) {

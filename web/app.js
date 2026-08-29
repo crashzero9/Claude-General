@@ -135,9 +135,10 @@ async function renderHome() {
         <p class="muted">${mine ? mine.wins + "-" + mine.losses : ""} · playoff odds ${mine ? mine.playoff_odds : "—"}%</p>
         <div class="row"><span>Need QB/RB/WR/TE</span><strong>${needLine(recs.need)}</strong></div>
       </div>
-      <div class="card best"><h2>Best pick now</h2>
+      <div class="card best" data-open-pid="${recs.best[0] ? recs.best[0].player_id : ""}"><h2>Best pick now</h2>
         ${recs.best[0] ? `<div class="stat">${recs.best[0].name}</div>
-          <p>${posTag(recs.best[0].position)} ECR ${fmt(recs.best[0].ecr,0)} · VBD ${fmt(recs.best[0].vbd,1)}</p>` : "<p>Board loading…</p>"}
+          <p>${posTag(recs.best[0].position)} ECR ${fmt(recs.best[0].ecr,0)} · VBD ${fmt(recs.best[0].vbd,1)}</p>
+          <p class="muted">Click for full intel (stats, news, injury, matchup agents)</p>` : "<p>Board loading…</p>"}
         <ul class="why">${(recs.why || []).map((w) => `<li>${w}</li>`).join("")}</ul>
       </div>
     </div>
@@ -331,23 +332,44 @@ async function renderCompare() {
   };
 }
 
+function kv(obj, skip = ["agent", "ok"]) {
+  if (!obj || typeof obj !== "object") return "";
+  return Object.entries(obj)
+    .filter(([k, v]) => !skip.includes(k) && v !== null && v !== undefined && k !== "error")
+    .map(([k, v]) => {
+      if (Array.isArray(v)) {
+        if (!v.length) return "";
+        if (typeof v[0] === "object") {
+          return `<div><span class="muted">${k}</span><ul>${v.slice(0, 4).map((item) => `<li>${item.headline || item.player || item.name || JSON.stringify(item).slice(0, 140)}</li>`).join("")}</ul></div>`;
+        }
+        return `<div class="row"><span>${k}</span><strong>${v.slice(0, 6).join(", ")}</strong></div>`;
+      }
+      if (typeof v === "object") return "";
+      return `<div class="row"><span>${k.replaceAll("_", " ")}</span><strong>${v}</strong></div>`;
+    })
+    .join("");
+}
+
 function dossierHtml(d) {
   const p = d.player || {};
   const brief = d.brief || {};
   const agents = d.agents || {};
   return `<div class="card">
     <h2>${p.name || ""} ${posTag(p.position)}</h2>
-    <p><strong>${brief.verdict || ""}</strong></p>
+    <p class="stat">${brief.verdict || ""}</p>
     <ul class="why">${(brief.headlines || []).map((h) => `<li>${h}</li>`).join("")}</ul>
     ${Object.values(agents).map((a) => `<div class="agent"><strong>${a.agent}</strong> ${a.ok ? "<span class='ok'>live</span>" : "<span class='err'>fail</span>"}
-      <pre class="muted">${JSON.stringify(a, null, 2).slice(0, 700)}</pre></div>`).join("")}
+      ${kv(a)}</div>`).join("")}
     <button data-watch="${p.player_id}" type="button">Toggle watch</button>
   </div>`;
 }
 
 async function openPlayer(pid) {
+  const drawer = $("#drawer");
+  drawer.hidden = false;
+  drawer.setAttribute("aria-hidden", "false");
+  $("#drawer-body").innerHTML = "<p class='muted'>Loading player agents…</p>";
   const d = await api("/api/player/" + pid);
-  $("#drawer").classList.remove("hidden");
   $("#drawer-body").innerHTML = dossierHtml(d) + `
     <label>Private note</label>
     <textarea id="pnote">${d.note || ""}</textarea>
@@ -367,8 +389,8 @@ async function openPlayer(pid) {
 }
 
 function bindPlayerClicks() {
-  document.querySelectorAll("tr[data-pid]").forEach((row) => {
-    row.onclick = () => openPlayer(row.dataset.pid);
+  document.querySelectorAll("tr[data-pid], [data-open-pid]").forEach((row) => {
+    row.onclick = () => openPlayer(row.dataset.pid || row.dataset.openPid);
   });
 }
 
@@ -453,7 +475,10 @@ $("#refresh-btn").onclick = async () => {
   await api("/api/refresh", { method: "POST" });
   route();
 };
-$("#drawer-close").onclick = () => $("#drawer").classList.add("hidden");
+$("#drawer-close").onclick = () => {
+  $("#drawer").hidden = true;
+  $("#drawer").setAttribute("aria-hidden", "true");
+};
 window.addEventListener("hashchange", route);
 if (!location.hash) location.hash = "#/home";
 route();

@@ -209,7 +209,7 @@ class GridironService:
         ids = set()
         for pick in (raw.get("draftDetail") or {}).get("picks") or []:
             pid = pick.get("playerId")
-            if pid:
+            if pid and int(pid) > 0:
                 ids.add(int(pid))
         return ids
 
@@ -306,12 +306,12 @@ class GridironService:
                 "round_pick": pick.get("roundPickNumber"),
                 "team_id": pick.get("teamId"),
                 "team": teams.get(pick.get("teamId")),
-                "player_id": pid or None,
-                "player": id_to_name.get(pid) if pid else None,
+                "player_id": pid if pid and pid > 0 else None,
+                "player": id_to_name.get(pid) if pid and pid > 0 else None,
                 "keeper": bool(pick.get("keeper")),
             }
             picks.append(item)
-            if pid:
+            if pid and pid > 0:
                 drafted.append(item)
         on_clock = next((p for p in picks if not p["player_id"]), None)
         my_ids = set(overview["draft"]["my_overalls"] or [])
@@ -344,7 +344,7 @@ class GridironService:
         watches = {int(w["player_id"]) for w in self.store.list_watches()}
         raw = self.league().espn_request.get_league_draft()
         picks = (raw.get("draftDetail") or {}).get("picks") or []
-        made = sum(1 for p in picks if p.get("playerId"))
+        made = sum(1 for p in picks if p.get("playerId") and int(p.get("playerId") or 0) > 0)
         round_num = made // max(1, overview.get("teams") and len(overview["teams"]) or 10) + 1
         scored = []
         for player in pool:
