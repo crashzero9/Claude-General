@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Gridiron Intel Draft Assistant",
+  "version": "0.1.0",
+  "description": "Live ESPN draft overlay powered by Gridiron Intel + FantasyPros consensus.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://fantasy.espn.com/*",
+    "https://lm-api-reads.fantasy.espn.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "action": {
+    "default_title": "Gridiron Intel",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://fantasy.espn.com/football/draft*",
+        "https://fantasy.espn.com/football/mockdraft*",
+        "https://fantasy.espn.com/football/mockDraft*"
+      ],
+      "js": ["content.js"],
+      "css": ["overlay.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

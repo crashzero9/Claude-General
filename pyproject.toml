@@ -1,0 +1,32 @@
+[project]
+name = "claude-general-espn-ffl"
+version = "0.2.0"
+description = "ESPN Fantasy Football client plus Gridiron Intel command center"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "espn_api==0.46.0",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "httpx>=0.27",
+]
+
+[project.scripts]
+espn-ffl = "espn_ffl.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["espn_ffl*", "gridiron_intel*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "live: hits ESPN over the network",
+  "private: needs ESPN_S2, ESPN_SWID, and ESPN_LEAGUE_ID; skips when unset",
+]

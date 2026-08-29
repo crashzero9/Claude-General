@@ -1,0 +1,15 @@
+---
+description: Gridiron Intel ESPN fantasy command center
+globs: gridiron_intel/**/*.py,web/**,extension/**,docs/gridiron-intel.md
+alwaysApply: false
+---
+
+# Gridiron Intel
+
+HTML + FastAPI command center on top of `espn_ffl` / `espn_api`. Do not reimplement ESPN HTTP in `gridiron_intel`.
+
+- Rankings baseline is FantasyPros ECR, blended with this league's ESPN projections (VBD) and ownership.
+- Cookie values never appear in API responses (`EspnConfig.redacted()` only).
+- ESPN writes (watchlist, waivers, lineup) always preview unless `confirm=true`.
+- Chrome extension in `extension/` is read-only on the ESPN draft page.
+- Local agent checkout may live at `GRIDIRON_INTEL_HOME` or `/home/omegasupreme/gridiron-intel` (WSL). It is not mounted in Cloud Agents unless that repo is added to the environment.

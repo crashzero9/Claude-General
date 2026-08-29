@@ -1,0 +1,4 @@
+{
+  "name": "Gridiron Intel + ESPN Fantasy",
+  "install": "bash .cursor/install.sh"
+}

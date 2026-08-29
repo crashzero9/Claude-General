@@ -1,0 +1,30 @@
+#gi-overlay {
+  position: fixed;
+  top: 72px;
+  right: 12px;
+  width: 340px;
+  max-height: 86vh;
+  overflow: auto;
+  z-index: 2147483646;
+  background: #0e1a24;
+  color: #e7eef6;
+  border: 1px solid #1e8a4d;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  font-family: "Segoe UI", sans-serif;
+  font-size: 13px;
+}
+#gi-overlay header {
+  background: #14351f;
+  padding: 10px 12px;
+  cursor: move;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+#gi-overlay .body { padding: 10px 12px; }
+#gi-overlay .pick {
+  border-bottom: 1px solid #1e3344;
+  padding: 8px 0;
+}
+#gi-overlay .best { color: #3dff8a; font-size: 16px; font-weight: 700; }
+#gi-overlay .muted { color: #8aa0b5; }
